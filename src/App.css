@@ -573,12 +573,23 @@
     max-width: 160px;
   }
 
+  /* Let the hero grow with its content instead of a fixed height, so a long
+     title/description pushes the rows down rather than spilling over them
+     (or up under the fixed navbar). */
   .hero {
-    height: 60vh;
+    height: auto;
+    min-height: 60vh;
+    padding-top: 5rem;
   }
 
   .hero__content {
     padding: 0 1.25rem 2.5rem;
+  }
+
+  /* The rows' negative overlap must stay smaller than .hero__content's bottom
+     padding (2.5rem here), or the first category heading covers the play button. */
+  .rows {
+    margin-top: -1rem;
   }
 
   .hero__title {
@@ -586,6 +597,7 @@
   }
 
   .row,
+  .category-heading,
   .search-results,
   .row__error {
     padding-left: 1.25rem;
