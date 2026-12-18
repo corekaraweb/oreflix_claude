@@ -2,6 +2,12 @@
   min-height: 100vh;
   background: var(--bg);
   padding-bottom: 4rem;
+  /* Never let content widen the page horizontally: on iOS Safari that lets
+     the page zoom out and leaves an empty band on the right. clip (unlike
+     hidden) doesn't turn .app into a scroll container; hidden is the fallback
+     for older browsers. */
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Buttons */
@@ -311,8 +317,21 @@
   transition: opacity 0.15s ease, background 0.15s ease;
 }
 
-.row__wrapper:hover .row__nav {
-  opacity: 1;
+/* Hover-only effects are limited to real hover devices: on iOS, a :hover
+   that changes what's visible makes the first tap only "hover" and needs a
+   second tap to click. */
+@media (hover: hover) {
+  .row__wrapper:hover .row__nav {
+    opacity: 1;
+  }
+}
+
+/* Touch devices scroll rows by swiping; the invisible arrow buttons would
+   otherwise swallow taps on the cards at the row edges. */
+@media (hover: none) {
+  .row__nav {
+    display: none;
+  }
 }
 
 .row__nav:hover {
@@ -342,23 +361,40 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.video-card:hover,
 .video-card:focus-visible {
   transform: scale(1.15);
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.7);
   z-index: 3;
 }
 
-.video-card:hover .video-card__meta,
 .video-card:focus-visible .video-card__meta {
   max-height: 2rem;
   opacity: 1;
   margin-top: 0.3rem;
 }
 
-.video-card:hover .video-card__title,
 .video-card:focus-visible .video-card__title {
   -webkit-line-clamp: 1;
+}
+
+/* See the note above .row__nav: hover effects only where hover exists, so a
+   single tap opens the video on phones. */
+@media (hover: hover) {
+  .video-card:hover {
+    transform: scale(1.15);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.7);
+    z-index: 3;
+  }
+
+  .video-card:hover .video-card__meta {
+    max-height: 2rem;
+    opacity: 1;
+    margin-top: 0.3rem;
+  }
+
+  .video-card:hover .video-card__title {
+    -webkit-line-clamp: 1;
+  }
 }
 
 .video-card--skeleton {
@@ -493,6 +529,11 @@
   position: relative;
   width: min(900px, 100%);
   max-height: 90vh;
+  /* Column flex so the box fits inside 90vh by shrinking only the description
+     (which scrolls on its own) instead of scrolling the whole box. overflow-y
+     stays as a fallback for viewports too short even for the minimum sizes. */
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   background: #181818;
   border-radius: 6px;
@@ -517,6 +558,7 @@
 .modal__header {
   position: relative;
   height: 3.5rem;
+  flex-shrink: 0;
   background: #181818;
   border-radius: 6px 6px 0 0;
 }
@@ -525,6 +567,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
+  flex-shrink: 0;
   background: #000;
 }
 
@@ -538,6 +581,14 @@
 
 .modal__info {
   padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.modal__info h2,
+.modal__meta {
+  flex-shrink: 0;
 }
 
 .modal__info h2 {
@@ -557,9 +608,15 @@
 .modal__description {
   color: var(--text-dim);
   white-space: pre-wrap;
+  /* Break long unbroken strings (URLs, rows of symbols) so narrow screens
+     never get a horizontal scrollbar. */
+  overflow-wrap: anywhere;
   font-size: 0.9rem;
   line-height: 1.6;
   max-height: 200px;
+  /* Allowed to shrink below 200px when the viewport is short, but keep about
+     three lines visible. */
+  min-height: 4.8em;
   overflow-y: auto;
 }
 
@@ -594,6 +651,18 @@
 
   .hero__title {
     font-size: 1.8rem;
+  }
+
+  /* Smaller video title in the modal so long titles leave room for the
+     scrollable description. */
+  .modal__info h2 {
+    font-size: calc(1.4rem - 6px);
+    margin-bottom: 0.3rem;
+  }
+
+  .modal__meta {
+    font-size: 0.8rem;
+    gap: 0.2rem 0.8rem;
   }
 
   .row,
