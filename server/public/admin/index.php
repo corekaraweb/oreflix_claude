@@ -147,6 +147,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirectBack();
     }
 
+    if ($loggedIn && $action === 'update_playlist_order_direction') {
+        $id = (string) ($_POST['id'] ?? '');
+        $reversed = ($_POST['direction'] ?? '') === 'reversed';
+        if (in_array($id, Config::getPlaylistIds(), true)) {
+            Config::setReversed($id, $reversed);
+            redirectBack($reversed
+                ? '動画の並び順を「右端が先頭(逆順)」に変更しました。'
+                : '動画の並び順を「左端が先頭(再生リストの順)」に変更しました。');
+        }
+        redirectBack();
+    }
+
     if ($loggedIn && $action === 'change_password') {
         $current = (string) ($_POST['current_password'] ?? '');
         $new = (string) ($_POST['new_password'] ?? '');
@@ -281,6 +293,16 @@ $config = Config::load();
     padding: 0.35rem 0.5rem;
     font-size: 0.8rem;
   }
+  .playlist-title-form select {
+    flex: 1;
+    min-width: 0;
+    background: #141414;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    color: #fff;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.8rem;
+  }
   .playlist-title-form button { padding: 0.3rem 0.7rem; font-size: 0.75rem; white-space: nowrap; }
   ul.playlist-list form { margin: 0; flex-shrink: 0; }
   ul.playlist-list button { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
@@ -411,6 +433,7 @@ $config = Config::load();
             $customTitle = Config::getCustomTitle($id);
             $displayTitle = $customTitle ?? $realTitle;
             $category = Config::getCategory($id);
+            $reversed = Config::isReversed($id);
           ?>
           <li data-id="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>">
             <span class="drag-handle" draggable="true" aria-label="ドラッグして並び替え">⠿</span>
@@ -427,6 +450,9 @@ $config = Config::load();
               <?php endif; ?>
               <?php if ($category !== null): ?>
                 <span class="playlist-category">カテゴリー: <?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?></span>
+              <?php endif; ?>
+              <?php if ($reversed): ?>
+                <span class="playlist-category">逆順で表示</span>
               <?php endif; ?>
               <form method="post" class="playlist-title-form">
                 <input type="hidden" name="action" value="update_playlist_title" />
@@ -451,6 +477,16 @@ $config = Config::load();
                   value="<?= htmlspecialchars((string) $category, ENT_QUOTES, 'UTF-8') ?>"
                   placeholder="カテゴリー(空欄で未分類)"
                 />
+                <button type="submit" class="secondary">変更</button>
+              </form>
+              <form method="post" class="playlist-title-form">
+                <input type="hidden" name="action" value="update_playlist_order_direction" />
+                <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>" />
+                <input type="hidden" name="id" value="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" />
+                <select name="direction" aria-label="動画の並び順">
+                  <option value="normal"<?= $reversed ? '' : ' selected' ?>>左端が先頭(再生リストの順)</option>
+                  <option value="reversed"<?= $reversed ? ' selected' : '' ?>>右端が先頭(逆順)</option>
+                </select>
                 <button type="submit" class="secondary">変更</button>
               </form>
             </span>

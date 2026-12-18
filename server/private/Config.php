@@ -22,6 +22,7 @@ final class Config
             'customTitles' => [],
             'playlistCategories' => [],
             'categoryOrder' => [],
+            'reversedPlaylists' => [],
             'contactEmail' => '',
             'adminPasswordHash' => null,
             'updatedAt' => null,
@@ -156,6 +157,36 @@ final class Config
         $categories = is_array($data['playlistCategories']) ? $data['playlistCategories'] : [];
         unset($categories[$id]);
         $data['playlistCategories'] = $categories;
+        $reversed = is_array($data['reversedPlaylists']) ? $data['reversedPlaylists'] : [];
+        $data['reversedPlaylists'] = array_values(array_filter($reversed, static fn ($existing) => $existing !== $id));
+        self::save($data);
+    }
+
+    /**
+     * Playlist IDs whose videos the homepage shows in reverse order (the
+     * playlist's last item at the left end). Some playlists are kept oldest-
+     * first, others newest-first; this lets the admin pick per playlist.
+     */
+    public static function getReversedPlaylistIds(): array
+    {
+        $ids = self::load()['reversedPlaylists'];
+        return is_array($ids) ? array_values($ids) : [];
+    }
+
+    public static function isReversed(string $id): bool
+    {
+        return in_array($id, self::getReversedPlaylistIds(), true);
+    }
+
+    public static function setReversed(string $id, bool $reversed): void
+    {
+        $data = self::load();
+        $ids = is_array($data['reversedPlaylists']) ? $data['reversedPlaylists'] : [];
+        $ids = array_values(array_filter($ids, static fn ($existing) => $existing !== $id));
+        if ($reversed) {
+            $ids[] = $id;
+        }
+        $data['reversedPlaylists'] = $ids;
         self::save($data);
     }
 

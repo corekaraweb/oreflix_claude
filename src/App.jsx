@@ -16,6 +16,7 @@ function App() {
   const [playlistIds, setPlaylistIds] = useState([])
   const [categories, setCategories] = useState({})
   const [categoryOrder, setCategoryOrder] = useState([])
+  const [reversedPlaylistIds, setReversedPlaylistIds] = useState([])
   const [configStatus, setConfigStatus] = useState('loading')
   const [selectedVideo, setSelectedVideo] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -37,6 +38,9 @@ function App() {
         setPlaylistIds(Array.isArray(data.playlistIds) ? data.playlistIds : [])
         setCategories(data.categories && typeof data.categories === 'object' ? data.categories : {})
         setCategoryOrder(Array.isArray(data.categoryOrder) ? data.categoryOrder : [])
+        setReversedPlaylistIds(
+          Array.isArray(data.reversedPlaylistIds) ? data.reversedPlaylistIds : [],
+        )
         setConfigStatus('ready')
       })
       .catch(() => {
@@ -55,14 +59,20 @@ function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const orderedPlaylists = playlistIds.map((id) => ({
-    id,
-    status: playlistsState[id]?.status,
-    error: playlistsState[id]?.error,
-    meta: playlistsState[id]?.meta,
-    videos: playlistsState[id]?.videos || [],
-    category: categories[id] || null,
-  }))
+  // Some playlists are kept oldest-first, others newest-first. The admin can
+  // flag a playlist as "reversed" (/admin/ 動画の並び順) so its last item is
+  // shown at the left end of the row.
+  const orderedPlaylists = playlistIds.map((id) => {
+    const videos = playlistsState[id]?.videos || []
+    return {
+      id,
+      status: playlistsState[id]?.status,
+      error: playlistsState[id]?.error,
+      meta: playlistsState[id]?.meta,
+      videos: reversedPlaylistIds.includes(id) ? [...videos].reverse() : videos,
+      category: categories[id] || null,
+    }
+  })
 
   // Group playlists by their admin-assigned category, in the admin's chosen
   // category order (see /admin/ "カテゴリーの並び順"). Uncategorized
