@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="YouTubeの再生リストをNetflix風のUIで閲覧できるWebアプリ" />
     <title>OREFLIX</title>
+    <script async src="https://oreflix.corekara-web.net/cgi-bin/lunalys/analyzer/tracker.js" id="lunalys" data-site="1"></script>
   </head>
   <body>
     <div id="root"></div>
@@ -17,8 +18,8 @@
       // error boundary instead, so a stray error doesn't wipe a working page.
       (function () {
         function showFallback(message) {
-          var root = document.getElementById('root')
-          if (!root || root.dataset.mounted) return
+          var root = document.getElementById('root');
+          if (!root || root.dataset.mounted) return;
           root.innerHTML =
             '<div style="padding:2rem;color:#fff;background:#141414;min-height:100vh;' +
             'font-family:-apple-system,Helvetica,Arial,sans-serif;box-sizing:border-box;">' +
@@ -27,16 +28,16 @@
             '<pre style="white-space:pre-wrap;word-break:break-all;background:#000;' +
             'padding:1rem;border-radius:4px;font-size:0.8rem;">' +
             String(message).replace(/</g, '&lt;') +
-            '</pre></div>'
+            '</pre></div>';
         }
         window.addEventListener('error', function (e) {
-          showFallback((e.message || 'error') + (e.filename ? '\n' + e.filename + ':' + e.lineno + ':' + e.colno : ''))
-        })
+          showFallback((e.message || 'error') + (e.filename ? '\n' + e.filename + ':' + e.lineno + ':' + e.colno : ''));
+        });
         window.addEventListener('unhandledrejection', function (e) {
-          var reason = e.reason
-          showFallback(reason && reason.stack ? reason.stack : String(reason))
-        })
-      })()
+          var reason = e.reason;
+          showFallback(reason && reason.stack ? reason.stack : String(reason));
+        });
+      })();
     </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
